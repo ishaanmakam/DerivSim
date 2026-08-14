@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's a Derivative?</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+    background: linear-gradient(180deg, #1b2a4a, #3a2f6e 230px, #fef9e7 230px);
+    color: #16213e;
+  }
+  header { text-align: center; padding: 50px 20px 30px; color: #fff; }
+  header h1 { font-size: clamp(26px, 6vw, 46px); margin: 0 0 10px; }
+  header h1 span { color: #ffc93c; }
+  header p { font-size: 18px; color: #d6dcf2; max-width: 600px; margin: 0 auto; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 20px 80px; }
+  .card {
+    background: #fff; border: 4px solid #16213e; border-radius: 20px;
+    box-shadow: 6px 6px 0 #16213e; padding: 24px; margin: 30px 0;
+  }
+  .card h2 { margin-top: 0; color: #e8531f; }
+  .card h2.teal { color: #009688; }
+  .card h2.purple { color: #7c5cff; }
+  .callout { background: #fff4ea; border-left: 6px solid #ff6b35; padding: 12px 18px; border-radius: 8px; font-weight: bold; margin: 14px 0; }
+  canvas { width: 100%; max-width: 700px; display: block; margin: 10px auto; background: #fbfaf4; border: 2px solid #e7e1cf; border-radius: 12px; }
+  .controls { max-width: 700px; margin: 14px auto 0; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  .row label { font-weight: bold; width: 70px; }
+  input[type=range] { flex: 1; }
+  .readout { font-family: 'Courier New', monospace; font-weight: bold; background: #16213e; color: #ffc93c; padding: 4px 10px; border-radius: 8px; min-width: 70px; text-align: right; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .stat { background: #16213e; color: #fff; border-radius: 10px; padding: 10px 16px; font-family: 'Courier New', monospace; text-align: center; min-width: 110px; }
+  .stat .k { font-size: 11px; color: #9fb0e3; text-transform: uppercase; }
+  .stat .v { font-size: 18px; color: #ffc93c; font-weight: bold; }
+  .formula { font-family: 'Courier New', monospace; font-size: 22px; background: #16213e; color: #fff; padding: 14px 18px; border-radius: 12px; text-align: center; overflow-x: auto; }
+  .formula .rise { color: #ff6b35; }
+  .formula .run { color: #00b4a6; }
+  .btn { font-family: inherit; font-weight: bold; border: 3px solid #16213e; border-radius: 999px; padding: 10px 20px; background: #ffc93c; cursor: pointer; box-shadow: 3px 3px 0 #16213e; display: block; margin: 14px auto 0; }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #16213e; }
+  select { font-family: inherit; font-weight: bold; padding: 8px 14px; border-radius: 999px; border: 3px solid #16213e; background: #fff; display: block; margin: 0 auto 10px; }
+  footer { text-align: center; padding: 30px; color: #7c5cff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Why Does a <span>Derivative</span> Work?</h1>
+  <p>A derivative tells you how FAST something is changing at one exact moment — like a speedometer, not the average speed of a whole trip.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>1. First, what's a slope?</h2>
+    <p>Slope means <b>steepness</b>: how much a line goes UP for every step it goes ACROSS.</p>
+    <div class="formula">slope = <span class="rise">rise</span> / <span class="run">run</span></div>
+    <p>Drag the two purple dots and watch the slope change.</p>
+    <canvas id="slopeCanvas" width="700" height="420"></canvas>
+    <div class="stats">
+      <div class="stat"><div class="k">rise</div><div class="v" id="riseVal">-</div></div>
+      <div class="stat"><div class="k">run</div><div class="v" id="runVal">-</div></div>
+      <div class="stat"><div class="k">slope</div><div class="v" id="slopeVal">-</div></div>
+    </div>
+    <div class="callout">A straight line has the SAME slope everywhere. But curves are trickier — their steepness keeps changing.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="teal">2. Curvy lines change steepness</h2>
+    <p>We can't use one slope for a whole curve. So we pick ONE point and ask: how steep is it exactly HERE?</p>
+    <p>To find out, we pick a nearby second point and draw a line through both — a <b>secant line</b>. It only gives the AVERAGE steepness between them.</p>
+    <div class="formula"><span class="rise">f(a+h) − f(a)</span> / <span class="run">h</span></div>
+    <p>This is the <b>difference quotient</b>. "h" is a tiny step to the right of "a".</p>
+    <canvas id="secantCanvas" width="700" height="420"></canvas>
+    <div class="controls">
+      <div class="row"><label>a</label><input type="range" id="aSlider" min="-3" max="3" step="0.1" value="-1.5"><span class="readout" id="aVal">-1.5</span></div>
+      <div class="row"><label>h</label><input type="range" id="hSlider" min="0.02" max="3" step="0.02" value="2"><span class="readout" id="hVal">2</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">f(a)</div><div class="v" id="faVal">-</div></div>
+      <div class="stat"><div class="k">f(a+h)</div><div class="v" id="fahVal">-</div></div>
+      <div class="stat"><div class="k">quotient</div><div class="v" id="dqVal">-</div></div>
+      <div class="stat"><div class="k">true slope</div><div class="v" id="trueVal">-</div></div>
+    </div>
+    <button class="btn" id="shrinkBtn">Shrink h toward 0</button>
+    <div class="callout">Watch what happens as h gets tiny: the orange secant line spins until it becomes the exact tangent line — THAT slope is the derivative.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="purple">3. Why does the "+3" disappear?</h2>
+    <p>Your homework has both <b>x²</b> and <b>x² + 3</b> — same derivative, <b>2x</b>. Here's why.</p>
+    <canvas id="patternCanvas" width="700" height="420"></canvas>
+    <div class="controls">
+      <div class="row"><label>x</label><input type="range" id="pSlider" min="-3" max="3" step="0.1" value="1"><span class="readout" id="pVal">1</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">slope of x²</div><div class="v" id="m1Val">-</div></div>
+      <div class="stat"><div class="k">slope of x²+3</div><div class="v" id="m2Val">-</div></div>
+    </div>
+    <div class="callout">Adding "+3" just slides the WHOLE curve up like an elevator. It doesn't tilt it — so the steepness (derivative) stays exactly the same.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Mission Control: try your own homework problems</h2>
+    <p>Pick a function, drag "a" and "h", watch the derivative appear.</p>
+    <select id="fnSelect">
+      <option value="lin1">f(x) = 3x + 2</option>
+      <option value="lin2">f(x) = −4x + 8</option>
+      <option value="sq" selected>f(x) = x²</option>
+      <option value="sq3">f(x) = x² + 3</option>
+      <option value="sq4x">f(x) = x² − 4x</option>
+      <option value="third">f(x) = (1/3)x²</option>
+    </select>
+    <canvas id="playCanvas" width="700" height="420"></canvas>
+    <div class="controls">
+      <div class="row"><label>a</label><input type="range" id="playA" min="-3" max="3" step="0.1" value="1"><span class="readout" id="playAVal">1</span></div>
+      <div class="row"><label>h</label><input type="range" id="playH" min="0.02" max="3" step="0.02" value="2"><span class="readout" id="playHVal">2</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">quotient</div><div class="v" id="playDQ">-</div></div>
+      <div class="stat"><div class="k">true derivative</div><div class="v" id="playTrue">-</div></div>
+    </div>
+    <button class="btn" id="playShrink">Shrink h toward 0</button>
+  </div>
+
+</div>
+
+<footer>The derivative is just the steepness of a curve at one exact point.</footer>
+
+<script>
+function fmt(n, d) { d = d===undefined?2:d; return isFinite(n) ? n.toFixed(d) : "-"; }
+
+function makeGrapher(canvas, xMin, xMax, yMin, yMax) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  function toPx(x, y) { return [ (x - xMin) / (xMax - xMin) * W, H - (y - yMin) / (yMax - yMin) * H ]; }
+  function toMath(px, py) { return [ xMin + px / W * (xMax - xMin), yMin + (H - py) / H * (yMax - yMin) ]; }
+  function clear() { ctx.clearRect(0, 0, W, H); }
+  function grid() {
+    ctx.strokeStyle = "#e7e1cf"; ctx.lineWidth = 1;
+    for (let x = Math.ceil(xMin); x <= xMax; x++) { const [px] = toPx(x, 0); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); }
+    for (let y = Math.ceil(yMin); y <= yMax; y++) { const [, py] = toPx(0, y); ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke(); }
+    ctx.strokeStyle = "#16213e"; ctx.lineWidth = 2;
+    const [px0] = toPx(0,0), [,py0] = toPx(0,0);
+    ctx.beginPath(); ctx.moveTo(px0,0); ctx.lineTo(px0,H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,py0); ctx.lineTo(W,py0); ctx.stroke();
+  }
+  function curve(f, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width || 3;
+    ctx.beginPath(); let started = false;
+    for (let i = 0; i <= 200; i++) {
+      const x = xMin + i/200*(xMax-xMin); const y = f(x);
+      if (!isFinite(y)) { started = false; continue; }
+      const [px, py] = toPx(x, y);
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  function line(m, b, color, width, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = width || 3; ctx.setLineDash(dash || []);
+    const [px1, py1] = toPx(xMin, m*xMin+b); const [px2, py2] = toPx(xMax, m*xMax+b);
+    ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function segment(x1,y1,x2,y2,color,width,dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = width || 2; ctx.setLineDash(dash || []);
+    const [px1,py1] = toPx(x1,y1), [px2,py2] = toPx(x2,y2);
+    ctx.beginPath(); ctx.moveTo(px1,py1); ctx.lineTo(px2,py2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function point(x, y, color, r, label) {
+    const [px, py] = toPx(x, y);
+    ctx.fillStyle = color; ctx.strokeStyle = "#16213e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, r || 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    if (label) { ctx.font = "bold 13px monospace"; ctx.fillStyle = "#16213e"; ctx.fillText(label, px + 10, py - 8); }
+  }
+  return { toPx, toMath, clear, grid, curve, line, segment, point };
+}
+
+(function() {
+  const canvas = document.getElementById("slopeCanvas");
+  const g = makeGrapher(canvas, -5, 5, -6, 8);
+  const m = 1.3, b = 1;
+  let x1 = -2.5, x2 = 2;
+  const lineY = x => m*x + b;
+  function render() {
+    g.clear(); g.grid();
+    g.line(m, b, "#16213e", 3);
+    const y1 = lineY(x1), y2 = lineY(x2);
+    g.segment(x1, y1, x2, y1, "#00b4a6", 3, [6,5]);
+    g.segment(x2, y1, x2, y2, "#ff6b35", 3, [6,5]);
+    g.point(x1, y1, "#7c5cff", 8);
+    g.point(x2, y2, "#7c5cff", 8);
+    document.getElementById("riseVal").textContent = fmt(y2-y1);
+    document.getElementById("runVal").textContent = fmt(x2-x1);
+    document.getElementById("slopeVal").textContent = fmt((y2-y1)/(x2-x1));
+  }
+  let dragging = null;
+  function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return [cx * canvas.width/rect.width, cy * canvas.height/rect.height];
+  }
+  function near(px, py) {
+    const [p1x,p1y] = g.toPx(x1, lineY(x1));
+    const [p2x,p2y] = g.toPx(x2, lineY(x2));
+    if (Math.hypot(px-p1x,py-p1y) < 25) return "p1";
+    if (Math.hypot(px-p2x,py-p2y) < 25) return "p2";
+    return null;
+  }
+  canvas.addEventListener("mousedown", e => { const [px,py]=pos(e); dragging = near(px,py); });
+  canvas.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    const [px] = pos(e); const [mx] = g.toMath(px, 0);
+    const c = Math.max(-5, Math.min(5, mx));
+    if (dragging === "p1") x1 = Math.min(c, x2-0.3); else x2 = Math.max(c, x1+0.3);
+    render();
+  });
+  window.addEventListener("mouseup", () => dragging = null);
+  canvas.addEventListener("touchstart", e => { const [px,py]=pos(e); dragging = near(px,py); if(dragging) e.preventDefault(); }, {passive:false});
+  canvas.addEventListener("touchmove", e => {
+    if (!dragging) return; e.preventDefault();
+    const [px] = pos(e); const [mx] = g.toMath(px, 0);
+    const c = Math.max(-5, Math.min(5, mx));
+    if (dragging === "p1") x1 = Math.min(c, x2-0.3); else x2 = Math.max(c, x1+0.3);
+    render();
+  }, {passive:false});
+  window.addEventListener("touchend", () => dragging = null);
+  render();
+})();
+
+(function() {
+  const canvas = document.getElementById("secantCanvas");
+  const g = makeGrapher(canvas, -3.5, 3.5, -0.5, 4.5);
+  const f = x => (1/3)*x*x;
+  const fp = x => (2/3)*x;
+  const aSlider = document.getElementById("aSlider");
+  const hSlider = document.getElementById("hSlider");
+  function render() {
+    const a = parseFloat(aSlider.value);
+    const h = parseFloat(hSlider.value);
+    const fa = f(a), fah = f(a+h);
+    const dq = (fah - fa) / h;
+    const trueSlope = fp(a);
+    document.getElementById("aVal").textContent = fmt(a,1);
+    document.getElementById("hVal").textContent = fmt(h,2);
+    document.getElementById("faVal").textContent = fmt(fa);
+    document.getElementById("fahVal").textContent = fmt(fah);
+    document.getElementById("dqVal").textContent = fmt(dq);
+    document.getElementById("trueVal").textContent = fmt(trueSlope);
+    g.clear(); g.grid();
+    g.curve(f, "#16213e", 3);
+    g.line(trueSlope, fa - trueSlope*a, "#7c5cff", 2, [3,6]);
+    g.line(dq, fa - dq*a, "#ff6b35", 3.5);
+    g.segment(a, fa, a+h, fa, "#00b4a6", 2.5, [5,4]);
+    g.segment(a+h, fa, a+h, fah, "#ff6b35", 2.5, [5,4]);
+    g.point(a, fa, "#16213e", 7, "a");
+    g.point(a+h, fah, "#16213e", 7, "a+h");
+  }
+  aSlider.addEventListener("input", render);
+  hSlider.addEventListener("input", render);
+  let animId = null;
+  document.getElementById("shrinkBtn").addEventListener("click", () => {
+    if (animId) return;
+    let h = 3;
+    hSlider.value = h; render();
+    const step = () => {
+      h *= 0.93; if (h < 0.02) h = 0.02;
+      hSlider.value = h; render();
+      if (h > 0.021) animId = requestAnimationFrame(step); else animId = null;
+    };
+    animId = requestAnimationFrame(step);
+  });
+  render();
+})();
+
+(function() {
+  const canvas = document.getElementById("patternCanvas");
+  const g = makeGrapher(canvas, -3.5, 3.5, -1, 9);
+  const f1 = x => x*x, f1p = x => 2*x;
+  const f2 = x => x*x+3, f2p = x => 2*x;
+  const slider = document.getElementById("pSlider");
+  function render() {
+    const a = parseFloat(slider.value);
+    document.getElementById("pVal").textContent = fmt(a,1);
+    const s1 = f1p(a), s2 = f2p(a);
+    document.getElementById("m1Val").textContent = fmt(s1);
+    document.getElementById("m2Val").textContent = fmt(s2);
+    g.clear(); g.grid();
+    g.curve(f1, "#ff6b35", 3.5);
+    g.curve(f2, "#00b4a6", 3.5);
+    g.line(s1, f1(a)-s1*a, "#ff6b35", 2, [7,5]);
+    g.line(s2, f2(a)-s2*a, "#00b4a6", 2, [7,5]);
+    g.point(a, f1(a), "#ff6b35", 7);
+    g.point(a, f2(a), "#00b4a6", 7);
+    g.segment(a, f1(a), a, f2(a), "#16213e", 2, [3,4]);
+  }
+  slider.addEventListener("input", render);
+  render();
+})();
+
+(function() {
+  const FUNCS = {
+    lin1: { f: x => 3*x+2, fp: () => 3, dom: [-4,4] },
+    lin2: { f: x => -4*x+8, fp: () => -4, dom: [-4,4] },
+    sq:   { f: x => x*x, fp: x => 2*x, dom: [-3.4,3.4] },
+    sq3:  { f: x => x*x+3, fp: x => 2*x, dom: [-3.4,3.4] },
+    sq4x: { f: x => x*x-4*x, fp: x => 2*x-4, dom: [-1,5] },
+    third:{ f: x => (1/3)*x*x, fp: x => (2/3)*x, dom: [-3.6,3.6] },
+  };
+  const canvas = document.getElementById("playCanvas");
+  const select = document.getElementById("fnSelect");
+  const aSlider = document.getElementById("playA");
+  const hSlider = document.getElementById("playH");
+  let g;
+  function buildGrapher() {
+    const fn = FUNCS[select.value];
+    const [x0,x1] = fn.dom;
+    let yMin = Infinity, yMax = -Infinity;
+    for (let i=0;i<=40;i++){ const x=x0+i/40*(x1-x0); const y=fn.f(x); yMin=Math.min(yMin,y); yMax=Math.max(yMax,y); }
+    const pad = (yMax-yMin)*0.2+0.5;
+    g = makeGrapher(canvas, x0, x1, yMin-pad, yMax+pad);
+    aSlider.min = x0+0.2; aSlider.max = x1-0.2;
+    if (parseFloat(aSlider.value) < x0 || parseFloat(aSlider.value) > x1) aSlider.value = ((x0+x1)/2).toFixed(1);
+  }
+  function render() {
+    const fn = FUNCS[select.value];
+    const a = parseFloat(aSlider.value);
+    const h = parseFloat(hSlider.value);
+    const fa = fn.f(a), fah = fn.f(a+h);
+    const dq = (fah-fa)/h;
+    const trueSlope = fn.fp(a);
+    document.getElementById("playAVal").textContent = fmt(a,1);
+    document.getElementById("playHVal").textContent = fmt(h,2);
+    document.getElementById("playDQ").textContent = fmt(dq,3);
+    document.getElementById("playTrue").textContent = fmt(trueSlope,3);
+    g.clear(); g.grid();
+    g.curve(fn.f, "#16213e", 3.5);
+    g.line(trueSlope, fa-trueSlope*a, "#7c5cff", 2, [3,6]);
+    g.line(dq, fa-dq*a, "#ff6b35", 3.5);
+    g.segment(a, fa, a+h, fa, "#00b4a6", 2, [5,4]);
+    g.segment(a+h, fa, a+h, fah, "#ff6b35", 2, [5,4]);
+    g.point(a, fa, "#16213e", 7, "a");
+    g.point(a+h, fah, "#16213e", 7, "a+h");
+  }
+  select.addEventListener("change", () => { buildGrapher(); render(); });
+  aSlider.addEventListener("input", render);
+  hSlider.addEventListener("input", render);
+  let animId = null;
+  document.getElementById("playShrink").addEventListener("click", () => {
+    if (animId) return;
+    let h = 3;
+    hSlider.value = h; render();
+    const step = () => {
+      h *= 0.93; if (h < 0.02) h = 0.02;
+      hSlider.value = h; render();
+      if (h > 0.021) animId = requestAnimationFrame(step); else animId = null;
+    };
+    animId = requestAnimationFrame(step);
+  });
+  buildGrapher();
+  render();
+})();
+</script>
+
+</body>
+</html>
